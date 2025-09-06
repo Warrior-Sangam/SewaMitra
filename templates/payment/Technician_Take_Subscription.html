@@ -1,0 +1,199 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Technician Take Subscription</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link rel="stylesheet" href="{% static 'payment/Technician_Take_Subscription.css' %}" />
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <img src="{{ site_logo_url }}" alt="Site Logo" />
+            </div>
+            <div class="search-bar">
+                <input type="text" placeholder="Search for jobs..." />
+            </div>
+            <div class="header-icons">
+                <div class="message-icon"><i class="fas fa-comment-alt"></i></div>
+                <div class="profile-icon">
+                    {% if technician_profile and technician_profile.profile_photo %}
+                    <img src="{{ technician_profile.profile_photo.url }}" alt="Profile Photo" class="avatar">
+                    {% else %}
+                    <img src="{% static 'default-avatar.png' %}" alt="Default Avatar" class="avatar">
+                    {% endif %}
+                </div>
+
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="content">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="welcome-section">
+                    <p>Welcome Back <br /><span id="user-name">{{ technician_name }}</span></p>
+                    {% if is_subscribed %}
+                    <p class="status registered"><strong>✔ Registered Technician</strong></p>
+                    {% else %}
+                    <p class="status free"><strong>Free Plan</strong></p>
+                    {% endif %}
+                </div>
+
+                <nav class="side-bar-buttons">
+                    <a href="{% url 'technician_dashboard' %}" class="menu-item"><i class="fas fa-home"></i>
+                        Dashboard</a>
+                    <a href="{% url 'technician_view_payment' %}" class="menu-item"><i class="fas fa-credit-card"></i>
+                        Payment History</a>
+                    <a href="{% url 'technician_create_profile' %}" class="menu-item"><i class="fas fa-user"></i> Create
+                        Profile</a>
+                    <p id="warning-message" style="display:none;">Please create profile first</p>
+                    <a href="{% url 'view_technician_feedback' %}" class="menu-item"><i class="fas fa-star"></i> View
+                        Feedback</a>
+                </nav>
+
+                <div class="subscription-status">
+                    <h3>Subscription Status</h3>
+                    <p>Current Plan: {{ subscription_plan }}</p>
+                    {% if has_profile and not is_subscribed %}
+                    <a href="{% url 'technician_take_subscription' %}" class="upgrade-btn">Upgrade Now</a>
+                    {% elif not has_profile %}
+                    <p>You must create a profile to upgrade plan.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Flash Messages -->
+            {% if messages %}
+            <div class="flash-container">
+                {% for message in messages %}
+                <div class="flash-message {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Dashboard Content -->
+            <div class="dashboard">
+                <div class="stats-container">
+                    <div class="stats-container">
+                        {% if is_subscribed %}
+                        <div class="stat-card">
+                            <div class="stat-icon document-icon"><i class="fas fa-file-alt"></i></div>
+                            <div class="stat-info">
+                                <p>Jobs Applied</p>
+                                <h3>{{ jobs_applied_count }}</h3>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="stat-card">
+                            <div class="stat-icon check-icon"><i class="fas fa-check-circle"></i></div>
+                            <div class="stat-info">
+                                <p>Jobs Assigned</p>
+                                <h3>{{ jobs_accepted_count }}</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon thumbs-icon"><i class="fas fa-thumbs-up"></i></div>
+                            <div class="stat-info">
+                                <p>Jobs Completed</p>
+                                <h3>{{ jobs_completed_count }}</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon star-icon"><i class="fas fa-star"></i></div>
+                            <div class="stat-info">
+                                <p>Average Rating</p>
+                                <h3>{{ average_rating }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="payment-section">
+                    <h2>Submit Payment Voucher</h2>
+                    <form action="" method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="account_number">Account Number</label>
+                                <input type="text" id="account_number" value="{{ admin_account_number }}" readonly>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="id_months">Number of Months</label>
+                                {{ form.months }}
+                            </div>
+
+                            <div class="form-group">
+                                <label for="total-amount">Total Amount</label>
+                                <input type="text" id="total-amount" readonly>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <label>Upload Voucher Image</label>
+                            {{ form.voucher_image }}
+                        </div>
+
+                        <div class="submit-btn">
+                            <button type="submit" class="submit">Submit</button>
+                        </div>
+                    </form>
+
+                    <p class="note">Please upload the voucher after depositing the amount mentioned. Admin will verify
+                        your payment.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="subscriptionModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <h2>Upgrade Required</h2>
+            <p>You need to create a profile before applying for jobs.</p>
+            <button class="upgrade-now-btn"
+                onclick="window.location.href='{% url 'technician_create_profile' %}'">Create Profile</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Calculate total amount
+            const monthsInput = document.getElementById("id_months");
+            const totalAmountInput = document.getElementById("total-amount");
+            monthsInput.addEventListener("input", function () {
+                const months = parseInt(monthsInput.value) || 0;
+                totalAmountInput.value = months * 200;
+            });
+
+            // Auto-fade flash messages
+            setTimeout(function () {
+                document.querySelectorAll(".flash-message").forEach(msg => {
+                    msg.style.transition = "opacity 0.5s ease-out";
+                    msg.style.opacity = 0;
+                    setTimeout(() => msg.remove(), 500);
+                });
+            }, 4000);
+        });
+
+        function showModal() {
+            document.getElementById("subscriptionModal").classList.add("show");
+        }
+
+        function closeModal() {
+            document.getElementById("subscriptionModal").classList.remove("show");
+        }
+    </script>
+</body>
+
+</html>
